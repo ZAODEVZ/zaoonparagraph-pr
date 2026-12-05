@@ -118,6 +118,11 @@ const POST = {
   check("editions still asks for 30 a page", seen[seen.length - 1].includes("limit=30"), true);
 
   r = fakeRes();
+  await sitemap({ url: "/api/sitemap" }, r, async () => ({ ok: true, status: 200, json: async () => ({ items: [] }) }));
+  check("sitemap with no posts is 200", r.statusCode, 200);
+  check("sitemap with no posts lists only /editions", (r.body.match(/<url>/g) || []).length, 1);
+
+  r = fakeRes();
   robots({ url: "/api/robots" }, r);
   check("robots is 200 text", r.statusCode + " " + r.headers["content-type"], "200 text/plain; charset=utf-8");
   check("robots allows all", r.body.includes("User-agent: *\nAllow: /\n"), true);
